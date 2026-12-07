@@ -5,8 +5,8 @@ estática que muestra la evolución de los índices de precios de materiales
 (madera, acero, cemento, cerámica, energía) y del precio de la vivienda en
 Cantabria y España. La web está publicada en GitHub Pages, los datos se
 actualizan solos cada semana y las mejoras de la auditoría del 7 de diciembre
-de 2026 están hechas. Lo siguiente es la difusión en LinkedIn y ampliar el
-contenido.
+de 2026 están hechas. Lo siguiente es medir el impacto de la difusión en
+LinkedIn y ampliar el contenido.
 
 <!-- nexus:indice -->
 ## Base
@@ -43,8 +43,8 @@ contenido.
 
 ## Difusión
 
-- [ ] R-10 Dirección propia para la web
-  Servir la web en un subdominio propio, por ejemplo obra.apmy.es, en lugar de la dirección de GitHub. Los enlaces antiguos seguirán funcionando porque GitHub redirige.
+- [ ] R-11 Medir las visitas que llegan a la web
+  Decidir cómo saber si el artículo de LinkedIn trae visitas: Google Search Console, que no toca la web pero solo ve el tráfico de Google, o una analítica sin cookies, que obliga a cambiar el texto del pie.
 
 ## Contenido
 
@@ -55,8 +55,8 @@ contenido.
 
 ## Descartadas
 
-- [x] R-11 Medir las visitas que llegan a la web
-  Descartada el 7 de diciembre de 2026 por decisión del usuario: la web se mantiene sin analítica.
+- [x] R-10 Dirección propia para la web
+  Descartada el 7 de diciembre de 2026 por decisión del usuario: la web se queda en la dirección de GitHub Pages.
 <!-- /nexus:indice -->
 
 ## Detalle de lo pendiente
@@ -79,20 +79,29 @@ contenido.
 - **Notas**: las pruebas manuales de R-5 y R-9 sirven de punto de partida.
   Un JSON de muestra en `tests/` evita depender de la API del INE.
 
-### R-10 Dirección propia para la web
+### R-11 Medir las visitas que llegan a la web
 
-- **Decisión del usuario**: el subdominio (por ejemplo `obra.apmy.es`) y
-  dónde se gestiona el DNS de `apmy.es`.
-- **Pasos**:
-  - registro CNAME del subdominio a `apmysoft.github.io`;
-  - fichero `CNAME` en el repositorio y dominio en la configuración de Pages;
-  - activar «Enforce HTTPS» cuando GitHub emita el certificado.
-- **Cambios en el código**: la canónica, `og:url` y `og:image` de
-  `index.html` y la dirección del README.
-- **Hecho cuando**: el subdominio carga por HTTPS y la dirección de GitHub
-  redirige a él.
-- **Riesgo**: tras cambiar `og:url`, LinkedIn puede tardar en refrescar la
-  tarjeta de los enlaces ya compartidos.
+- **Contexto**: GitHub Pages no da estadísticas de visitas. *Insights →
+  Traffic* del repositorio solo cuenta las visitas al repositorio en
+  github.com, no a la web.
+- **Decisión del usuario** antes de implementar. Las opciones se pueden
+  combinar:
+  - **Enlace corto con contador** (Bitly, Dub o similar) en el comentario de
+    LinkedIn: cuenta los clics sin tocar la web y el pie sigue siendo cierto.
+    No dice qué hacen los visitantes después, y el enlace pasa por un
+    servicio de terceros.
+  - **Google Search Console**: verificar la propiedad
+    `https://apmysoft.github.io/obra-en-datos/` con un fichero o una meta en
+    la web y enviar un sitemap. No cuenta las visitas desde LinkedIn. Se
+    puede consultar después con el MCP de Search Console.
+  - **Analítica sin cookies** (Cloudflare Web Analytics, GoatCounter u otra):
+    cuenta todas las visitas, también las de LinkedIn. Obliga a cambiar
+    «Sin cookies, sin analítica y sin servicios de terceros» del pie y
+    a revisar si hace falta mencionarla en un aviso legal.
+- **Prisa**: si se quiere medir el pico del artículo del miércoles 9 de
+  diciembre de 2026, hay que decidirlo antes.
+- **Hecho cuando**: hay al menos una fuente de datos de visitas funcionando
+  y el pie de la web describe con exactitud lo que se mide.
 
 ### R-12 Avance de precios con el IPRI
 
