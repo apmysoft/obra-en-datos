@@ -23,8 +23,8 @@ dejó una lista de mejoras antes de difundirla.
   Repositorio público y GitHub Pages activado: la web y sus datos cargan en la dirección del README, y la tarea semanal ya se ha ejecutado con éxito.
 - [x] R-5 Actualización semanal solo con datos nuevos y con controles
   La tarea semanal solo guarda cambios cuando el INE publica datos nuevos, falla y avisa si las series llegan incompletas o descuadradas, mantiene al día la copia de respaldo de la web y se reactiva sola para que GitHub no la apague.
-- [ ] R-6 Vista previa al compartir la web en redes
-  Añadir imagen, título y descripción para LinkedIn, WhatsApp y X, además de la dirección canónica y el icono de la pestaña, para que los botones de compartir den un resultado presentable.
+- [x] R-6 Vista previa al compartir la web en redes
+  Al compartir la web en LinkedIn, WhatsApp, X o Telegram aparece una tarjeta con imagen del gráfico, título y descripción. La web tiene además dirección canónica e icono propio en la pestaña y en iOS.
 
 ## Calidad
 
@@ -40,12 +40,6 @@ dejó una lista de mejoras antes de difundirla.
 <!-- /nexus:indice -->
 
 ## Detalle de lo pendiente
-
-### R-6 Vista previa al compartir la web en redes
-
-- Etiquetas `og:title`, `og:description`, `og:image` (1200×630), `og:url`,
-  `twitter:card`, `<link rel="canonical">` y favicon.
-- La imagen puede ser una captura estática del gráfico principal.
 
 ### R-7 Accesibilidad de los controles y los gráficos
 
