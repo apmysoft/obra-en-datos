@@ -28,8 +28,8 @@ dejó una lista de mejoras antes de difundirla.
 
 ## Calidad
 
-- [ ] R-7 Accesibilidad de los controles y los gráficos
-  Que el foco del teclado no se pierda al pulsar un botón, que los textos en ocre tengan contraste suficiente y que los gráficos tengan una alternativa en texto o en tabla.
+- [x] R-7 Accesibilidad de los controles y los gráficos
+  El foco del teclado se mantiene al pulsar los botones, el ocre tiene contraste suficiente, los materiales ocultos se leen bien y cada gráfico tiene una descripción y una tabla desplegable con sus datos.
 - [ ] R-8 Tipografías servidas desde la propia web
   Alojar las fuentes Barlow junto a la web para no enviar la IP de cada visitante a Google, y que la promesa de "sin cookies ni analítica" sea completa.
 
@@ -40,21 +40,6 @@ dejó una lista de mejoras antes de difundirla.
 <!-- /nexus:indice -->
 
 ## Detalle de lo pendiente
-
-### R-7 Accesibilidad de los controles y los gráficos
-
-- `render()` rehace con `innerHTML` los botones de `#kpis`, `#bases` y
-  `#vivSel` en cada clic, así que el foco del teclado se pierde. Actualizar
-  solo `aria-pressed` y los textos, o devolver el foco al botón equivalente.
-- Ocre `#b8701f` sobre blanco: contraste 3,9:1, por debajo de 4,5:1 en el
-  kicker y el sello de fecha (texto de 14–15 px). Oscurecerlo en modo claro.
-- KPI desactivado con `opacity:.42`: texto ilegible. Usar otro indicador de
-  estado.
-- Los SVG solo tienen un `aria-label` genérico y el tooltip no funciona con el
-  teclado. Añadir una tabla de datos (por ejemplo, plegable) o un resumen
-  textual.
-- `<div>` dentro de `<button class="kpi">` no es HTML válido: cambiarlo por
-  `<span>`.
 
 ### R-8 Tipografías servidas desde la propia web
 
