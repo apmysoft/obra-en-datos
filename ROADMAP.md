@@ -33,6 +33,8 @@ LinkedIn y ampliar el contenido.
   El foco del teclado se mantiene al pulsar los botones, el ocre tiene contraste suficiente, los materiales ocultos se leen bien y cada gráfico tiene una descripción y una tabla desplegable con sus datos.
 - [x] R-8 Tipografías servidas desde la propia web
   Las fuentes Barlow se sirven desde la propia web, así que la página ya no hace ninguna petición a Google ni a otros servicios de terceros.
+- [x] R-15 Favicon nuevo diseñado por el propietario
+  El favicon y el icono para iOS se sustituyen por el diseño de la grúa y el gráfico que el propietario generó con Gemini, vectorizado en SVG. El mismo icono la representa en APMYSoft.
 - [ ] R-14 Tests automáticos del script de actualización
   Convertir las pruebas de validación hechas a mano en tests del repositorio que se ejecuten en GitHub, para no romper la actualización de datos al cambiar el script.
 
