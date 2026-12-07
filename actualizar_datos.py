@@ -157,16 +157,44 @@ def serializar(data):
 
 
 SCRIPT_DATOS = re.compile(r'(<script type="application/json" id="datos">)(.*?)(</script>)', re.S)
+MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
+
+
+def fmes(periodo):
+    """'2026-03' -> 'mar 2026', igual que fmes() en index.html."""
+    anio, mes = periodo.split("-")
+    return f"{MESES[int(mes) - 1]} {anio}"
+
+
+def textos_fijos(data):
+    """Texto de los elementos que la web rellena con JavaScript y que también se dejan
+    escritos en el HTML, para buscadores y lectores de enlaces que no ejecutan JS."""
+    fecha = "/".join(reversed(data["actualizado"].split("-")))
+    return {
+        "hasta": fmes(data["materiales"]["meses"][-1]),
+        "actualizado": f"Revisado {fecha}",
+        "rev": fecha,
+    }
+
+
+def poner_texto(html, id_, texto, ruta):
+    patron = re.compile(r'(<(\w+)\b[^>]*\bid="' + re.escape(id_) + r'"[^>]*>)([^<]*)(</\2>)')
+    if len(patron.findall(html)) != 1:
+        raise DatosInvalidos(f'{ruta}: no hay exactamente un elemento sin hijos con id="{id_}"')
+    return patron.sub(lambda m: m.group(1) + texto + m.group(4), html)
 
 
 def incrustar_en_html(ruta, data):
-    """Sustituye la copia de respaldo embebida en el HTML. Devuelve True si cambió."""
+    """Sustituye la copia de respaldo embebida en el HTML y los textos fijos con la
+    fecha de los datos. Devuelve True si cambió."""
     with open(ruta, encoding="utf-8") as f:
         html = f.read()
     if len(SCRIPT_DATOS.findall(html)) != 1:
         raise DatosInvalidos(f'{ruta}: no hay exactamente un <script type="application/json" id="datos">')
     texto = serializar(data).replace("</", "<\\/")  # que el JSON no pueda cerrar el <script>
     nuevo = SCRIPT_DATOS.sub(lambda m: m.group(1) + texto + m.group(3), html)
+    for id_, valor in textos_fijos(data).items():
+        nuevo = poner_texto(nuevo, id_, valor, ruta)
     if nuevo == html:
         return False
     with open(ruta, "w", encoding="utf-8") as f:
@@ -174,12 +202,43 @@ def incrustar_en_html(ruta, data):
     return True
 
 
+def meses_de_antiguedad(periodo, hoy):
+    """Meses entre el periodo 'AAAA-MM' y el mes de 'hoy'."""
+    anio, mes = map(int, periodo.split("-"))
+    return (hoy.year - anio) * 12 + hoy.month - mes
+
+
+def comprobar_antiguedad(ruta, maximo, hoy=None):
+    """Termina con error si el último dato de materiales tiene más de 'maximo' meses.
+    Los IMM llegan con varios meses de retraso (en dic-2026 el último era mar-2026),
+    así que el umbral es amplio: solo debe saltar si el INE deja de publicarlos."""
+    data = leer_json(ruta)
+    if not data:
+        print(f"ERROR: no se puede leer {ruta}", file=sys.stderr)
+        sys.exit(1)
+    ultimo = data["materiales"]["meses"][-1]
+    edad = meses_de_antiguedad(ultimo, hoy or dt.date.today())
+    if edad > maximo:
+        print(f"ERROR: el último dato de materiales es de {fmes(ultimo)}, hace {edad} meses "
+              f"(máximo {maximo}). Revisa si el INE ha dejado de publicar los IMM o ha cambiado de base.",
+              file=sys.stderr)
+        sys.exit(1)
+    print(f"Antigüedad correcta: materiales hasta {fmes(ultimo)} ({edad} meses).")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("-o", "--salida", default="data.json")
     ap.add_argument("--html", default="index.html",
                     help="HTML con la copia de respaldo embebida; vacío para no tocarlo")
+    ap.add_argument("--comprobar-antiguedad", type=int, metavar="MESES",
+                    help="no descarga nada: falla si el último dato de materiales de --salida "
+                         "tiene más de MESES meses")
     a = ap.parse_args()
+
+    if a.comprobar_antiguedad is not None:
+        comprobar_antiguedad(a.salida, a.comprobar_antiguedad)
+        return
 
     try:
         meses, mat = bloque(MATERIALES, MESES_MATERIALES, mensual=True)

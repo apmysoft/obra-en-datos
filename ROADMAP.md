@@ -3,9 +3,9 @@
 Observatorio de precios de la construcción con datos oficiales del INE: una web
 estática que muestra la evolución de los índices de precios de materiales
 (madera, acero, cemento, cerámica, energía) y del precio de la vivienda en
-Cantabria y España. La primera versión está publicada en GitHub Pages y los
-datos se actualizan solos cada semana. La auditoría del 7 de diciembre de 2026
-dejó una lista de mejoras antes de difundirla.
+Cantabria y España. La web está publicada en GitHub Pages, los datos se
+actualizan solos cada semana y las mejoras de la auditoría del 7 de diciembre
+de 2026 están hechas. Quedan por definir los siguientes pasos.
 
 <!-- nexus:indice -->
 ## Base
@@ -35,20 +35,10 @@ dejó una lista de mejoras antes de difundirla.
 
 ## Datos
 
-- [ ] R-9 Confirmar que el INE sigue publicando los índices de materiales
-  Los índices de materiales llegan solo hasta marzo de 2026, un retraso inusual. Averiguar si se han retrasado, han cambiado de base o se han dejado de publicar, y cambiar las series si hace falta.
+- [x] R-9 Confirmar que el INE sigue publicando los índices de materiales
+  La serie sigue viva y sin cambio de base: el INE la publica con varios meses de retraso y no cada mes. La web lo explica y la tarea semanal avisa si pasan más de 12 meses sin datos nuevos.
 <!-- /nexus:indice -->
 
 ## Detalle de lo pendiente
 
-### R-9 Confirmar que el INE sigue publicando los índices de materiales
-
-- A 7/12/2026 la API devuelve IMM26, IMM54, IMM30, IMM27 e IMM29 (base 2011)
-  solo hasta marzo de 2026. Lo normal es un retraso de unos dos meses.
-- Revisar en la tabla 8381 y en las operaciones del INE (con el MCP del INE) si
-  existe una base nueva o una serie sustituta.
-- Si cambian los códigos, actualizar `MATERIALES` en `actualizar_datos.py`. Si
-  cambia la base, revisar los textos de la web que hablan de "base".
-- El workflow no avisa de este caso: los datos no retroceden, simplemente no
-  avanzan. Si se quiere aviso, añadir un control de antigüedad máxima del último
-  dato.
+Sin tareas pendientes definidas todavía.

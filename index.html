@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Obra en datos · Observatorio de la construcción</title>
-<meta name="description" content="Precios de materiales de construcción (madera, acero, cemento, cerámica, energía) y de la vivienda en Cantabria y España, con datos oficiales del INE.">
+<meta name="description" content="Índices de precios de materiales de construcción (madera, acero, cemento, cerámica, energía) y de la vivienda en Cantabria y España, con datos oficiales del INE.">
 <link rel="canonical" href="https://apmysoft.github.io/obra-en-datos/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -61,9 +61,9 @@ h1{font-size:clamp(32px,4.6vw,52px);font-weight:700}
   <div>
     <div class="kicker">Obra en datos · observatorio de la construcción con datos del INE</div>
     <h1 id="titular">La madera es el material más estable de la obra</h1>
-    <p class="lede" id="entradilla">Precios de los materiales de construcción en España, comparados desde la misma fecha de partida.</p>
+    <p class="lede" id="entradilla">Índices de precios de los materiales de construcción en España, comparados desde la misma fecha de partida.</p>
   </div>
-  <div class="stamp">Datos hasta<b id="hasta">—</b><span id="actualizado"></span></div>
+  <div class="stamp">Datos hasta<b id="hasta">mar 2026</b><span id="actualizado">Revisado 05/12/2026</span></div>
 </header>
 
 <style>
@@ -114,7 +114,7 @@ svg text{font:12px Barlow,sans-serif;fill:var(--mute)}
     <div class="seg" id="bases" role="group" aria-label="Fecha base"></div>
   </div>
   <div class="fig" id="graf"><svg id="svgMat" role="img" aria-label="Gráfico de líneas de precios de materiales"></svg><div class="tip" id="tipMat"></div></div>
-  <p class="note">Índices de precios de materiales (IMM, INE, tabla 8381), rebasados a 100 en la fecha elegida. Pasa el dedo o el ratón por el gráfico para ver los valores; pulsa un material arriba para ocultarlo.</p>
+  <p class="note">Índices de precios de materiales (IMM, INE, tabla 8381), rebasados a 100 en la fecha elegida. El INE los publica con varios meses de retraso porque son los índices oficiales para la revisión de precios de los contratos públicos. Pasa el dedo o el ratón por el gráfico para ver los valores; pulsa un material arriba para ocultarlo.</p>
   <details class="datos"><summary>Ver los datos del gráfico en una tabla</summary><div class="tabla" id="tablaMat" tabindex="0" role="region" aria-label="Tabla de precios de materiales"></div></details>
 </section>
 </article>
@@ -200,7 +200,7 @@ a{color:var(--steel)}
     <div class="col">
       <div class="brand">Obra en datos</div>
       <p>Observatorio de precios de la construcción: materiales y vivienda, con series oficiales que se actualizan solas cada semana.</p>
-      <p style="font-size:13px">Fuente: Instituto Nacional de Estadística (INE), API JSON pública. Revisión de datos: <span id="rev" class="num">—</span>.</p>
+      <p style="font-size:13px">Fuente: Instituto Nacional de Estadística (INE), API JSON pública. Revisión de datos: <span id="rev" class="num">05/12/2026</span>.</p>
     </div>
     <div class="col">
       <small>Desarrollo del proyecto</small>

@@ -29,11 +29,15 @@ jobs:
             git commit -m "Datos INE $(date +%F)"
             git push
           fi
+      # Los IMM llegan con varios meses de retraso; si pasan de 12 meses sin datos
+      # nuevos, falla para avisar por correo (los datos ya se han guardado arriba).
+      - name: Antigüedad de los datos
+        run: python actualizar_datos.py -o data.json --comprobar-antiguedad 12
       # GitHub desactiva las tareas programadas tras 60 días sin actividad en el
       # repositorio. Como ahora solo hay commit cuando hay datos nuevos, se reactiva
       # el workflow en cada ejecución para reiniciar ese plazo.
       - name: Keepalive
-        if: github.event_name == 'schedule'
+        if: always() && github.event_name == 'schedule'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/actualizar.yml/enable"
