@@ -35,8 +35,8 @@ LinkedIn y ampliar el contenido.
   Las fuentes Barlow se sirven desde la propia web, así que la página ya no hace ninguna petición a Google ni a otros servicios de terceros.
 - [x] R-15 Favicon nuevo diseñado por el propietario
   El favicon y el icono para iOS se sustituyen por el diseño de la grúa y el gráfico que el propietario generó con Gemini, vectorizado en SVG. El mismo icono la representa en APMYSoft.
-- [ ] R-14 Tests automáticos del script de actualización
-  Convertir las pruebas de validación hechas a mano en tests del repositorio que se ejecuten en GitHub, para no romper la actualización de datos al cambiar el script.
+- [x] R-14 Tests automáticos del script de actualización
+  24 tests sin red cubren la descarga, la validación, la copia de datos en la web y el aviso de antigüedad. Se ejecutan en GitHub en cada cambio y antes de cada actualización semanal, que no toca los datos si fallan.
 
 ## Datos
 
@@ -62,24 +62,6 @@ LinkedIn y ampliar el contenido.
 <!-- /nexus:indice -->
 
 ## Detalle de lo pendiente
-
-### R-14 Tests automáticos del script de actualización
-
-- **Objetivo**: que un cambio en `actualizar_datos.py` no rompa la
-  actualización semanal sin que nadie se entere.
-- **Alcance**: tests con `unittest` (biblioteca estándar, sin dependencias)
-  y sin red:
-  - `combinar()`: series completas, cortas, retrasadas, vacías y con valores
-    no válidos;
-  - `comprobar_no_retrocede()` y `comprobar_antiguedad()`;
-  - `incrustar_en_html()`: sustituye la copia de datos y los textos fijos,
-    falla si falta un id y no cambia nada en una segunda pasada;
-  - que sin datos nuevos no se reescriba `data.json`.
-- **Integración**: un workflow que ejecute los tests en cada push y pull
-  request.
-- **Hecho cuando**: los tests pasan en local y en GitHub Actions.
-- **Notas**: las pruebas manuales de R-5 y R-9 sirven de punto de partida.
-  Un JSON de muestra en `tests/` evita depender de la API del INE.
 
 ### R-11 Medir las visitas que llegan a la web
 

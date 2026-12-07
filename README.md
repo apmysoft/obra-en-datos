@@ -6,6 +6,7 @@ Web interactiva con datos oficiales del INE sobre precios de materiales de const
 
 - `index.html`: la web (estática, sin dependencias de build). Lee `data.json` al cargar y lleva una copia embebida como respaldo.
 - `actualizar_datos.py`: descarga las series de la API JSON del INE y regenera `data.json`, la copia embebida en `index.html` y la fecha de los datos escrita en el HTML fijo, para buscadores y lectores de enlaces sin JavaScript (solo biblioteca estándar). Solo escribe si los datos han cambiado; `actualizado` es la fecha del último cambio real. Si una serie llega incompleta, con valores no válidos, descuadrada respecto a las demás o más antigua que lo ya publicado, termina con error sin escribir nada.
+- `tests/`: tests del script, sin red ni dependencias (`python -m unittest discover -s tests -t . -v`). Se ejecutan en cada push (`.github/workflows/tests.yml`) y antes de cada actualización semanal.
 - `fonts/`: Barlow y Barlow Condensed (SIL Open Font License 1.1, ver `fonts/OFL.txt`), subconjunto latino en woff2.
 - Analítica: Cloudflare Web Analytics (script al final de `index.html`, sin cookies), con el sitio `apmysoft.github.io` de la cuenta de Cloudflare. Es el único servicio de terceros que carga la web.
 - `sitemap.xml`: para Google Search Console.
