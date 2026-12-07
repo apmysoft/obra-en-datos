@@ -113,7 +113,8 @@ Pasos:
 - [ ] Comprobar desde una red sin el bloqueo de Tailscale (por ejemplo, el
   móvil con datos) que las visitas aparecen en Web Analytics.
 - [x] El usuario pulsa «Verificar» en Search Console.
-- [ ] Enviar `sitemap.xml` en Search Console (ya creado, con la única página).
+- [x] Enviar `sitemap.xml` en Search Console (enviado el 7/12/2026; Informe
+  PISA también tiene el suyo).
 - [x] Actualizar el README: la web deja de ser «sin servicios de terceros».
 
 **Nota**: la red Tailscale del usuario bloquea `static.cloudflareinsights.com`
