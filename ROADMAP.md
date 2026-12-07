@@ -98,19 +98,27 @@ Decidido el 7 de diciembre de 2026:
 
 Pasos:
 
-- [ ] El usuario da de alta `apmysoft.github.io` en Cloudflare Web Analytics
+- [x] El usuario da de alta `apmysoft.github.io` en Cloudflare Web Analytics
   (*Analytics & Logs → Web Analytics → Add a site*) y pasa el token del
   script. Otras webs en `apmysoft.github.io` compartirían ese dominio y se
   distinguen por la ruta.
 - [ ] El usuario crea la propiedad en Search Console y pasa el valor
   `content` de la etiqueta de verificación.
-- [ ] Añadir a `index.html` el script de Web Analytics
-  (`static.cloudflareinsights.com/beacon.min.js` con `data-cf-beacon`) y la
-  meta `google-site-verification`, y cambiar el texto del pie.
+- [x] Añadir a `index.html` el script de Web Analytics
+  (`static.cloudflareinsights.com/beacon.min.js` con `data-cf-beacon`) y
+  cambiar el texto del pie.
+- [ ] Añadir la meta `google-site-verification` cuando el usuario pase el
+  código.
 - [ ] Publicar, comprobar en Chrome que el script envía las visitas y pedir
   al usuario que pulse «Verificar» en Search Console.
-- [ ] Enviar `sitemap.xml` en Search Console (crearlo con la única página).
-- [ ] Actualizar el README: la web deja de ser «sin servicios de terceros».
+- [ ] Enviar `sitemap.xml` en Search Console (ya creado, con la única página).
+- [x] Actualizar el README: la web deja de ser «sin servicios de terceros».
+
+**Nota**: la red Tailscale del usuario bloquea `static.cloudflareinsights.com`
+por DNS (resuelve a 0.0.0.0), así que sus propias visitas desde esa red no se
+cuentan y la comprobación hay que hacerla desde otra red. Los bloqueadores de
+anuncios de los visitantes también pueden impedir que se cuenten algunas
+visitas.
 
 **Hecho cuando**: el panel de Web Analytics muestra visitas de la web y la
 propiedad de Search Console está verificada.

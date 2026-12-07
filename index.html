@@ -221,7 +221,7 @@ a{color:var(--steel)}
   </div>
   <div class="base">
     <span>&copy; <span id="anio">2026</span> Antonio Madrazo. Todos los derechos reservados. Web hecha por <a href="https://software.apmy.es/">APMYSoft</a>.</span>
-    <span>Sin cookies, sin analítica y sin servicios de terceros</span>
+    <span>Sin cookies · Visitas contadas de forma anónima con Cloudflare Web Analytics</span>
   </div>
 </footer>
 
@@ -350,5 +350,7 @@ render();
 fetch('data.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.materiales&&j.vivienda){D=j;render()}}).catch(()=>{});
 }
 </script>
+<!-- Cloudflare Web Analytics: sin cookies; solo cuenta páginas vistas. -->
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "5772df9aad82448b8666862b1d165b7b"}'></script>
 </body>
 </html>
