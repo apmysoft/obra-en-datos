@@ -3,10 +3,9 @@
 Observatorio de precios de la construcción con datos oficiales del INE: una web
 estática que muestra la evolución de los índices de precios de materiales
 (madera, acero, cemento, cerámica, energía) y del precio de la vivienda en
-Cantabria y España. La primera versión está terminada y subida a GitHub, pero
-todavía no está publicada: el repositorio es privado y GitHub Pages no está
-activado. La auditoría del 7 de diciembre de 2026 dejó una lista de
-correcciones antes de difundirla.
+Cantabria y España. La primera versión está publicada en GitHub Pages y los
+datos se actualizan solos cada semana. La auditoría del 7 de diciembre de 2026
+dejó una lista de mejoras antes de difundirla.
 
 <!-- nexus:indice -->
 ## Base
@@ -20,8 +19,8 @@ correcciones antes de difundirla.
 
 ## Publicación
 
-- [ ] R-4 Web publicada y accesible en su dirección pública
-  Activar GitHub Pages para que la dirección del README funcione. Ahora devuelve un error 404 porque el repositorio es privado y Pages no está activado.
+- [x] R-4 Web publicada y accesible en su dirección pública
+  Repositorio público y GitHub Pages activado: la web y sus datos cargan en la dirección del README, y la tarea semanal ya se ha ejecutado con éxito.
 - [x] R-5 Actualización semanal solo con datos nuevos y con controles
   La tarea semanal solo guarda cambios cuando el INE publica datos nuevos, falla y avisa si las series llegan incompletas o descuadradas, mantiene al día la copia de respaldo de la web y se reactiva sola para que GitHub no la apague.
 - [ ] R-6 Vista previa al compartir la web en redes
@@ -41,16 +40,6 @@ correcciones antes de difundirla.
 <!-- /nexus:indice -->
 
 ## Detalle de lo pendiente
-
-### R-4 Web publicada y accesible en su dirección pública
-
-- **Situación**: `apmysoft/obra-en-datos` es privado y la API de Pages
-  responde 404. `https://apmysoft.github.io/obra-en-datos/` devuelve 404.
-- **Decisión del usuario**: hacer público el repositorio (Pages gratis) o
-  mantenerlo privado con un plan de pago, o desplegarlo en Cloudflare Pages.
-- **Hecho cuando**: la dirección del README carga la web y `data.json`.
-- Comprobar también que el workflow semanal se ejecuta: aún no tiene ninguna
-  ejecución registrada. Lanzarlo una vez a mano con `workflow_dispatch`.
 
 ### R-6 Vista previa al compartir la web en redes
 
