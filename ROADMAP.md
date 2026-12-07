@@ -102,15 +102,17 @@ Pasos:
   (*Analytics & Logs → Web Analytics → Add a site*) y pasa el token del
   script. Otras webs en `apmysoft.github.io` compartirían ese dominio y se
   distinguen por la ruta.
-- [ ] El usuario crea la propiedad en Search Console y pasa el valor
+- [x] El usuario crea la propiedad en Search Console y pasa el valor
   `content` de la etiqueta de verificación.
 - [x] Añadir a `index.html` el script de Web Analytics
   (`static.cloudflareinsights.com/beacon.min.js` con `data-cf-beacon`) y
   cambiar el texto del pie.
-- [ ] Añadir la meta `google-site-verification` cuando el usuario pase el
-  código.
-- [ ] Publicar, comprobar en Chrome que el script envía las visitas y pedir
-  al usuario que pulse «Verificar» en Search Console.
+- [x] Añadir la meta `google-site-verification` (también puesta en Informe
+  PISA, que comparte dominio y el sitio de Web Analytics).
+- [x] Publicar el script y la etiqueta.
+- [ ] Comprobar desde una red sin el bloqueo de Tailscale (por ejemplo, el
+  móvil con datos) que las visitas aparecen en Web Analytics.
+- [ ] El usuario pulsa «Verificar» en Search Console.
 - [ ] Enviar `sitemap.xml` en Search Console (ya creado, con la única página).
 - [x] Actualizar el README: la web deja de ser «sin servicios de terceros».
 
