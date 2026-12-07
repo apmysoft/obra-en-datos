@@ -112,7 +112,7 @@ Pasos:
 - [x] Publicar el script y la etiqueta.
 - [ ] Comprobar desde una red sin el bloqueo de Tailscale (por ejemplo, el
   móvil con datos) que las visitas aparecen en Web Analytics.
-- [ ] El usuario pulsa «Verificar» en Search Console.
+- [x] El usuario pulsa «Verificar» en Search Console.
 - [ ] Enviar `sitemap.xml` en Search Console (ya creado, con la única página).
 - [x] Actualizar el README: la web deja de ser «sin servicios de terceros».
 
