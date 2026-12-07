@@ -5,6 +5,10 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write # para el keepalive
+concurrency:
+  group: actualizar-datos
+  cancel-in-progress: false
 jobs:
   datos:
     runs-on: ubuntu-latest
@@ -13,10 +17,23 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python actualizar_datos.py -o data.json
+      # Falla (y GitHub avisa por correo) si las series llegan incompletas o descuadradas.
+      - run: python actualizar_datos.py -o data.json --html index.html
       - run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add data.json
-          git diff --cached --quiet || git commit -m "Datos INE $(date +%F)"
-          git push
+          git add data.json index.html
+          if git diff --cached --quiet; then
+            echo "Sin datos nuevos: no hay commit."
+          else
+            git commit -m "Datos INE $(date +%F)"
+            git push
+          fi
+      # GitHub desactiva las tareas programadas tras 60 días sin actividad en el
+      # repositorio. Como ahora solo hay commit cuando hay datos nuevos, se reactiva
+      # el workflow en cada ejecución para reiniciar ese plazo.
+      - name: Keepalive
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/actualizar.yml/enable"

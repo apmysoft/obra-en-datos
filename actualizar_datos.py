@@ -2,12 +2,21 @@
 """
 Observatorio de la construcción · actualización de datos desde la API del INE.
 
-Descarga las series del observatorio y escribe data.json, que la web lee al cargar.
+Descarga las series del observatorio y escribe data.json, que la web lee al cargar,
+y la copia de respaldo embebida en index.html (<script id="datos">).
 Sin dependencias: solo la biblioteca estándar de Python 3.9+.
 
 Uso:
-    python actualizar_datos.py              # escribe ./data.json
-    python actualizar_datos.py -o web/data.json
+    python actualizar_datos.py                        # ./data.json y ./index.html
+    python actualizar_datos.py -o web/data.json --html web/index.html
+    python actualizar_datos.py --html ""              # sin tocar el HTML
+
+Solo escribe si las series han cambiado: si el INE no ha publicado nada nuevo, no
+toca los ficheros (y el workflow no hace commit). "actualizado" es la fecha en que
+cambiaron los datos por última vez.
+
+Antes de escribir comprueba que las series llegan completas y alineadas; si algo
+falla, termina con error y no escribe nada.
 
 Para añadir un indicador basta con añadir su código de serie a MATERIALES o VIVIENDA.
 Los códigos se buscan con el MCP del INE (ine_select_*) o en
@@ -16,6 +25,10 @@ https://servicios.ine.es/wstempus/js/ES/SERIES_TABLA/<id_tabla>
 import argparse
 import datetime as dt
 import json
+import math
+import os
+import re
+import sys
 import time
 import urllib.request
 
@@ -40,6 +53,13 @@ VIVIENDA = {
 }
 ANIOS_VIVIENDA = 20
 
+# Mínimo de periodos (sobre los pedidos) que debe traer cada serie y el bloque común.
+COBERTURA_MINIMA = 0.9
+
+
+class DatosInvalidos(Exception):
+    pass
+
 
 def get_json(url, intentos=4):
     for i in range(intentos):
@@ -59,7 +79,7 @@ def serie(codigo, nult, mensual):
     Usa Anyo y FK_Periodo (no Fecha, que viene en ms UTC y puede caer en el mes anterior)."""
     d = get_json(f"{API}/DATOS_SERIE/{codigo}?nult={nult}")
     puntos = []
-    for o in d["Data"]:
+    for o in d.get("Data") or []:
         if o.get("Valor") is None:
             continue
         per = f"{o['Anyo']}-{int(o['FK_Periodo']):02d}" if mensual else str(o["Anyo"])
@@ -68,13 +88,29 @@ def serie(codigo, nult, mensual):
     return puntos
 
 
-def bloque(definicion, nult, mensual):
-    crudas = {}
+def combinar(definicion, crudas, nult):
+    """Valida las series descargadas y las alinea en los periodos comunes.
+    crudas: {id: {periodo: valor}}. Lanza DatosInvalidos si algo no cuadra."""
+    minimo = math.ceil(nult * COBERTURA_MINIMA)
+    errores = []
     for k, (nombre, cod) in definicion.items():
-        print(f"· {cod} {nombre}")
-        crudas[k] = dict(serie(cod, nult, mensual))
+        s = crudas[k]
+        if len(s) < minimo:
+            errores.append(f"{cod} ({nombre}): {len(s)} periodos, se esperaban al menos {minimo}")
+        malos = [p for p, v in s.items() if not (math.isfinite(v) and v > 0)]
+        if malos:
+            errores.append(f"{cod} ({nombre}): valores no válidos en {', '.join(malos[:5])}")
+    ultimos = {definicion[k][1]: max(s) for k, s in crudas.items() if s}
+    if len(set(ultimos.values())) > 1:
+        detalle = ", ".join(f"{c} hasta {p}" for c, p in sorted(ultimos.items()))
+        errores.append(f"las series no acaban en el mismo periodo: {detalle}")
+    if errores:
+        raise DatosInvalidos("; ".join(errores))
+
     # periodos comunes a todas las series, para que las líneas sean comparables
     comunes = sorted(set.intersection(*(set(s) for s in crudas.values())))
+    if len(comunes) < minimo:
+        raise DatosInvalidos(f"solo {len(comunes)} periodos comunes a todas las series, se esperaban al menos {minimo}")
     series = [
         {"id": k, "nombre": n, "serie": c, "valores": [crudas[k][p] for p in comunes]}
         for k, (n, c) in definicion.items()
@@ -82,21 +118,100 @@ def bloque(definicion, nult, mensual):
     return comunes, series
 
 
+def bloque(definicion, nult, mensual):
+    crudas = {}
+    for k, (nombre, cod) in definicion.items():
+        print(f"· {cod} {nombre}")
+        crudas[k] = dict(serie(cod, nult, mensual))
+    return combinar(definicion, crudas, nult)
+
+
+def comprobar_no_retrocede(nuevo, anterior):
+    """El último periodo no puede ser anterior al de los datos ya publicados."""
+    if not anterior:
+        return
+    for clave, campo in (("materiales", "meses"), ("vivienda", "anios")):
+        try:
+            antes = str(anterior[clave][campo][-1])
+        except (KeyError, IndexError, TypeError):
+            continue
+        ahora = str(nuevo[clave][campo][-1])
+        if ahora < antes:
+            raise DatosInvalidos(f"{clave}: el último periodo retrocede de {antes} a {ahora}")
+
+
+def sin_fecha(d):
+    return {k: v for k, v in d.items() if k != "actualizado"}
+
+
+def leer_json(ruta):
+    try:
+        with open(ruta, encoding="utf-8") as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return None
+
+
+def serializar(data):
+    return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+
+
+SCRIPT_DATOS = re.compile(r'(<script type="application/json" id="datos">)(.*?)(</script>)', re.S)
+
+
+def incrustar_en_html(ruta, data):
+    """Sustituye la copia de respaldo embebida en el HTML. Devuelve True si cambió."""
+    with open(ruta, encoding="utf-8") as f:
+        html = f.read()
+    if len(SCRIPT_DATOS.findall(html)) != 1:
+        raise DatosInvalidos(f'{ruta}: no hay exactamente un <script type="application/json" id="datos">')
+    texto = serializar(data).replace("</", "<\\/")  # que el JSON no pueda cerrar el <script>
+    nuevo = SCRIPT_DATOS.sub(lambda m: m.group(1) + texto + m.group(3), html)
+    if nuevo == html:
+        return False
+    with open(ruta, "w", encoding="utf-8") as f:
+        f.write(nuevo)
+    return True
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("-o", "--salida", default="data.json")
+    ap.add_argument("--html", default="index.html",
+                    help="HTML con la copia de respaldo embebida; vacío para no tocarlo")
     a = ap.parse_args()
 
-    meses, mat = bloque(MATERIALES, MESES_MATERIALES, mensual=True)
-    anios, viv = bloque(VIVIENDA, ANIOS_VIVIENDA, mensual=False)
-    data = {
-        "actualizado": dt.date.today().isoformat(),
-        "materiales": {"tabla": 8381, "meses": meses, "series": mat},
-        "vivienda": {"tabla": 80271, "anios": [int(x) for x in anios], "series": viv},
-    }
-    with open(a.salida, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
-    print(f"OK → {a.salida}  (materiales hasta {meses[-1]}, vivienda hasta {anios[-1]})")
+    try:
+        meses, mat = bloque(MATERIALES, MESES_MATERIALES, mensual=True)
+        anios, viv = bloque(VIVIENDA, ANIOS_VIVIENDA, mensual=False)
+        data = {
+            "actualizado": dt.date.today().isoformat(),
+            "materiales": {"tabla": 8381, "meses": meses, "series": mat},
+            "vivienda": {"tabla": 80271, "anios": [int(x) for x in anios], "series": viv},
+        }
+        anterior = leer_json(a.salida)
+        comprobar_no_retrocede(data, anterior)
+    except DatosInvalidos as e:
+        print(f"ERROR: datos no válidos, no se escribe nada: {e}", file=sys.stderr)
+        sys.exit(1)
+
+    resumen = f"materiales hasta {meses[-1]}, vivienda hasta {anios[-1]}"
+    if anterior and sin_fecha(anterior) == sin_fecha(data):
+        data = anterior  # sin cambios: se conserva la fecha de la última actualización real
+        print(f"Sin datos nuevos ({resumen}).")
+    else:
+        with open(a.salida, "w", encoding="utf-8") as f:
+            f.write(serializar(data))
+        print(f"OK → {a.salida}  ({resumen})")
+
+    # La copia embebida se sincroniza siempre con data.json (también si iba desfasada).
+    if a.html and os.path.exists(a.html):
+        try:
+            if incrustar_en_html(a.html, data):
+                print(f"OK → {a.html} (copia de respaldo)")
+        except DatosInvalidos as e:
+            print(f"ERROR: {e}", file=sys.stderr)
+            sys.exit(1)
 
 
 if __name__ == "__main__":

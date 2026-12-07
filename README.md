@@ -5,8 +5,8 @@ Observatorio de la construcción: https://apmysoft.github.io/obra-en-datos/
 Web interactiva con datos oficiales del INE sobre precios de materiales de construcción (madera, acero, cemento, cerámica, energía) y precio de la vivienda en Cantabria y España.
 
 - `index.html`: la web (estática, sin dependencias de build). Lee `data.json` al cargar y lleva una copia embebida como respaldo.
-- `actualizar_datos.py`: descarga las series de la API JSON del INE y regenera `data.json` (solo biblioteca estándar).
-- `.github/workflows/actualizar.yml`: ejecuta el script cada lunes y hace commit si hay datos nuevos.
+- `actualizar_datos.py`: descarga las series de la API JSON del INE y regenera `data.json` y la copia embebida en `index.html` (solo biblioteca estándar). Solo escribe si los datos han cambiado; `actualizado` es la fecha del último cambio real. Si una serie llega incompleta, con valores no válidos, descuadrada respecto a las demás o más antigua que lo ya publicado, termina con error sin escribir nada.
+- `.github/workflows/actualizar.yml`: ejecuta el script cada lunes y hace commit solo si hay datos nuevos. Si la validación falla, la ejecución falla y GitHub avisa por correo. En cada ejecución programada reactiva el propio workflow para que GitHub no lo desactive tras 60 días sin commits.
 
 ## Fuentes
 - Índices de precios de materiales (IMM), INE tabla 8381: series IMM26, IMM54, IMM30, IMM27, IMM29.
