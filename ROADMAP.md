@@ -44,7 +44,7 @@ LinkedIn y ampliar el contenido.
 ## Difusión
 
 - [ ] R-11 Medir las visitas que llegan a la web
-  Decidir cómo saber si el artículo de LinkedIn trae visitas: Google Search Console, que no toca la web pero solo ve el tráfico de Google, o una analítica sin cookies, que obliga a cambiar el texto del pie.
+  Contar las visitas con Cloudflare Web Analytics, sin cookies y sin el ruido de bots del panel de tráfico, y dar de alta la web en Search Console para ver las búsquedas en Google.
 
 ## Contenido
 
@@ -81,27 +81,40 @@ LinkedIn y ampliar el contenido.
 
 ### R-11 Medir las visitas que llegan a la web
 
-- **Contexto**: GitHub Pages no da estadísticas de visitas. *Insights →
-  Traffic* del repositorio solo cuenta las visitas al repositorio en
-  github.com, no a la web.
-- **Decisión del usuario** antes de implementar. Las opciones se pueden
-  combinar:
-  - **Enlace corto con contador** (Bitly, Dub o similar) en el comentario de
-    LinkedIn: cuenta los clics sin tocar la web y el pie sigue siendo cierto.
-    No dice qué hacen los visitantes después, y el enlace pasa por un
-    servicio de terceros.
-  - **Google Search Console**: verificar la propiedad
-    `https://apmysoft.github.io/obra-en-datos/` con un fichero o una meta en
-    la web y enviar un sitemap. No cuenta las visitas desde LinkedIn. Se
-    puede consultar después con el MCP de Search Console.
-  - **Analítica sin cookies** (Cloudflare Web Analytics, GoatCounter u otra):
-    cuenta todas las visitas, también las de LinkedIn. Obliga a cambiar
-    «Sin cookies, sin analítica y sin servicios de terceros» del pie y
-    a revisar si hace falta mencionarla en un aviso legal.
-- **Prisa**: si se quiere medir el pico del artículo del miércoles 9 de
-  diciembre de 2026, hay que decidirlo antes.
-- **Hecho cuando**: hay al menos una fuente de datos de visitas funcionando
-  y el pie de la web describe con exactitud lo que se mide.
+Decidido el 7 de diciembre de 2026:
+
+- **Cloudflare Web Analytics** (script en la web, sin cookies): cuenta
+  páginas vistas de navegadores reales, incluidas las que llegan desde
+  LinkedIn. Se descartan Google Analytics (usa cookies y exigiría banner de
+  consentimiento) y el enlace corto con contador.
+- **Google Search Console**: propiedad de tipo prefijo de URL
+  `https://apmysoft.github.io/obra-en-datos/`, verificada con etiqueta HTML.
+  Se consulta después con el MCP de Search Console (solo lectura).
+- **Pie de la web**: cambiar «Sin cookies, sin analítica y sin servicios de
+  terceros» por «Sin cookies · Visitas contadas de forma anónima con
+  Cloudflare Web Analytics».
+
+Pasos:
+
+- [ ] El usuario da de alta `apmysoft.github.io` en Cloudflare Web Analytics
+  (*Analytics & Logs → Web Analytics → Add a site*) y pasa el token del
+  script. Otras webs en `apmysoft.github.io` compartirían ese dominio y se
+  distinguen por la ruta.
+- [ ] El usuario crea la propiedad en Search Console y pasa el valor
+  `content` de la etiqueta de verificación.
+- [ ] Añadir a `index.html` el script de Web Analytics
+  (`static.cloudflareinsights.com/beacon.min.js` con `data-cf-beacon`) y la
+  meta `google-site-verification`, y cambiar el texto del pie.
+- [ ] Publicar, comprobar en Chrome que el script envía las visitas y pedir
+  al usuario que pulse «Verificar» en Search Console.
+- [ ] Enviar `sitemap.xml` en Search Console (crearlo con la única página).
+- [ ] Actualizar el README: la web deja de ser «sin servicios de terceros».
+
+**Hecho cuando**: el panel de Web Analytics muestra visitas de la web y la
+propiedad de Search Console está verificada.
+
+**Prisa**: para medir el artículo del miércoles 9 de diciembre de 2026, el
+script tiene que estar publicado antes.
 
 ### R-12 Avance de precios con el IPRI
 
