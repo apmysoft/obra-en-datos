@@ -22,9 +22,15 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Gráfico de la evolución de los precios de madera, acero, cemento, cerámica y energía desde 2020, con el título Obra en datos.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* Barlow y Barlow Condensed (SIL OFL 1.1, ver fonts/OFL.txt), subconjunto latino, servidas desde la propia web. */
+@font-face{font-family:"Barlow";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/barlow-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-500.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-600.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-600.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#15181b);--ink:light-dark(#1b1f23,#e8e6e1);--mute:light-dark(#5d646b,#a2a8ad);--line:light-dark(#d9dde1,#33393f);--grid:light-dark(#eef1f3,#1c2024);--panel:light-dark(#f6f7f8,#1d2125);--wood:light-dark(#a1611a,#e09a45);--steel:light-dark(#2f5f8f,#7fa9d6);--brick:light-dark(#b23f2a,#e2765f);--cem:light-dark(#6f757b,#a9afb4);--nrg:light-dark(#7055a8,#ab95dd)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -215,7 +221,7 @@ a{color:var(--steel)}
   </div>
   <div class="base">
     <span>&copy; <span id="anio">2026</span> Antonio Madrazo. Todos los derechos reservados. Web hecha por <a href="https://software.apmy.es/">APMYSoft</a>.</span>
-    <span>Sin cookies ni analítica · Tipografías servidas por Google Fonts</span>
+    <span>Sin cookies, sin analítica y sin servicios de terceros</span>
   </div>
 </footer>
 

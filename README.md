@@ -6,6 +6,7 @@ Web interactiva con datos oficiales del INE sobre precios de materiales de const
 
 - `index.html`: la web (estática, sin dependencias de build). Lee `data.json` al cargar y lleva una copia embebida como respaldo.
 - `actualizar_datos.py`: descarga las series de la API JSON del INE y regenera `data.json` y la copia embebida en `index.html` (solo biblioteca estándar). Solo escribe si los datos han cambiado; `actualizado` es la fecha del último cambio real. Si una serie llega incompleta, con valores no válidos, descuadrada respecto a las demás o más antigua que lo ya publicado, termina con error sin escribir nada.
+- `fonts/`: Barlow y Barlow Condensed (SIL Open Font License 1.1, ver `fonts/OFL.txt`), subconjunto latino en woff2. La web no hace peticiones a terceros.
 - `.github/workflows/actualizar.yml`: ejecuta el script cada lunes y hace commit solo si hay datos nuevos. Si la validación falla, la ejecución falla y GitHub avisa por correo. En cada ejecución programada reactiva el propio workflow para que GitHub no lo desactive tras 60 días sin commits.
 
 ## Fuentes

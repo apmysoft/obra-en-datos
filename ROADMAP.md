@@ -30,8 +30,8 @@ dejó una lista de mejoras antes de difundirla.
 
 - [x] R-7 Accesibilidad de los controles y los gráficos
   El foco del teclado se mantiene al pulsar los botones, el ocre tiene contraste suficiente, los materiales ocultos se leen bien y cada gráfico tiene una descripción y una tabla desplegable con sus datos.
-- [ ] R-8 Tipografías servidas desde la propia web
-  Alojar las fuentes Barlow junto a la web para no enviar la IP de cada visitante a Google, y que la promesa de "sin cookies ni analítica" sea completa.
+- [x] R-8 Tipografías servidas desde la propia web
+  Las fuentes Barlow se sirven desde la propia web, así que la página ya no hace ninguna petición a Google ni a otros servicios de terceros.
 
 ## Datos
 
@@ -40,13 +40,6 @@ dejó una lista de mejoras antes de difundirla.
 <!-- /nexus:indice -->
 
 ## Detalle de lo pendiente
-
-### R-8 Tipografías servidas desde la propia web
-
-- Descargar los woff2 de Barlow y Barlow Condensed (licencia OFL) y declararlos
-  con `@font-face` y `font-display:swap`.
-- Cambiar el texto del pie, que hoy dice "Tipografías servidas por Google
-  Fonts".
 
 ### R-9 Confirmar que el INE sigue publicando los índices de materiales
 
