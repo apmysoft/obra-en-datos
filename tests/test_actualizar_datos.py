@@ -50,19 +50,32 @@ def silencio():
 class TestSerie(unittest.TestCase):
     def test_usa_anyo_y_periodo_y_omite_nulos(self):
         respuesta = {"Data": [
-            {"Anyo": 2026, "FK_Periodo": 3, "Valor": 101.23456, "Fecha": 0},
-            {"Anyo": 2026, "FK_Periodo": 1, "Valor": 100},
+            {"Anyo": 2026, "FK_Periodo": 3, "Valor": 101.23456, "Fecha": 0, "FK_TipoDato": 2},
+            {"Anyo": 2026, "FK_Periodo": 1, "Valor": 100, "FK_TipoDato": 1},
             {"Anyo": 2026, "FK_Periodo": 2, "Valor": None},
         ]}
         with mock.patch.object(ad, "get_json", return_value=respuesta):
-            self.assertEqual(ad.serie("IMM26", 3, mensual=True),
-                             [("2026-01", 100.0), ("2026-03", 101.235)])
-            self.assertEqual(ad.serie("IPV1", 3, mensual=False),
-                             [("2026", 100.0), ("2026", 101.235)])
+            self.assertEqual(ad.serie("IMM26", 3, "M"),
+                             ([("2026-01", 100.0), ("2026-03", 101.235)], {"2026-03"}))
+            self.assertEqual(ad.serie("IPV1", 3, "A"),
+                             ([("2026", 100.0), ("2026", 101.235)], {"2026"}))
+
+    def test_trimestres(self):
+        respuesta = {"Data": [
+            {"Anyo": 2025, "FK_Periodo": 22, "Valor": 99, "FK_TipoDato": 1},
+            {"Anyo": 2026, "FK_Periodo": 19, "Valor": 100, "FK_TipoDato": 1},
+        ]}
+        with mock.patch.object(ad, "get_json", return_value=respuesta):
+            self.assertEqual(ad.serie("IPV1549", 2, "T"),
+                             ([("2025T4", 99.0), ("2026T1", 100.0)], set()))
+        respuesta["Data"][0]["FK_Periodo"] = 3
+        with mock.patch.object(ad, "get_json", return_value=respuesta):
+            with self.assertRaisesRegex(ad.DatosInvalidos, "trimestral"):
+                ad.serie("IPV1549", 2, "T")
 
     def test_respuesta_sin_datos(self):
         with mock.patch.object(ad, "get_json", return_value={"Data": None}):
-            self.assertEqual(ad.serie("IMM26", 3, mensual=True), [])
+            self.assertEqual(ad.serie("IMM26", 3, "M"), ([], set()))
 
 
 class TestCombinar(unittest.TestCase):
@@ -110,22 +123,22 @@ class TestCombinar(unittest.TestCase):
 
 
 class TestNoRetrocede(unittest.TestCase):
-    def datos(self, mes, anio):
-        return {"materiales": {"meses": [mes]}, "vivienda": {"anios": [anio]}}
+    def datos(self, mes, trimestre):
+        return {"materiales": {"meses": [mes]}, "vivienda": {"periodos": [trimestre]}}
 
     def test_retrocede(self):
         with self.assertRaisesRegex(ad.DatosInvalidos, "materiales.*2026-03 a 2026-02"):
-            ad.comprobar_no_retrocede(self.datos("2026-02", 2025), self.datos("2026-03", 2025))
+            ad.comprobar_no_retrocede(self.datos("2026-02", "2025T4"), self.datos("2026-03", "2025T4"))
         with self.assertRaisesRegex(ad.DatosInvalidos, "vivienda"):
-            ad.comprobar_no_retrocede(self.datos("2026-03", 2024), self.datos("2026-03", 2025))
+            ad.comprobar_no_retrocede(self.datos("2026-03", "2025T3"), self.datos("2026-03", "2025T4"))
 
     def test_avanza_o_igual(self):
-        ad.comprobar_no_retrocede(self.datos("2026-04", 2025), self.datos("2026-03", 2025))
-        ad.comprobar_no_retrocede(self.datos("2026-03", 2025), self.datos("2026-03", 2025))
+        ad.comprobar_no_retrocede(self.datos("2026-04", "2025T4"), self.datos("2026-03", "2025T4"))
+        ad.comprobar_no_retrocede(self.datos("2026-03", "2025T4"), self.datos("2026-03", "2025T4"))
 
     def test_sin_datos_anteriores(self):
-        ad.comprobar_no_retrocede(self.datos("2026-03", 2025), None)
-        ad.comprobar_no_retrocede(self.datos("2026-03", 2025), {"otra": 1})
+        ad.comprobar_no_retrocede(self.datos("2026-03", "2025T4"), None)
+        ad.comprobar_no_retrocede(self.datos("2026-03", "2025T4"), {"otra": 1})
 
 
 class TestAntiguedad(unittest.TestCase):
@@ -225,7 +238,8 @@ class TestMain(unittest.TestCase):
 
     def ejecutar(self, data):
         m, v = data["materiales"], data["vivienda"]
-        respuestas = [(m["meses"], m["series"]), ([str(a) for a in v["anios"]], v["series"])]
+        respuestas = [(m["meses"], m["series"], m["provisionales"]),
+                      (v["periodos"], v["series"], v["provisionales"])]
         argv = ["actualizar_datos.py", "-o", self.json, "--html", self.html]
         with mock.patch.object(ad, "bloque", side_effect=respuestas), \
                 mock.patch.object(sys, "argv", argv), silencio():

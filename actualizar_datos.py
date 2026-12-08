@@ -18,7 +18,7 @@ cambiaron los datos por última vez.
 Antes de escribir comprueba que las series llegan completas y alineadas; si algo
 falla, termina con error y no escribe nada.
 
-Para añadir un indicador basta con añadir su código de serie a MATERIALES o VIVIENDA.
+Para añadir un indicador basta con añadir su código de serie a MATERIALES o REGIONES.
 Los códigos se buscan con el MCP del INE (ine_select_*) o en
 https://servicios.ine.es/wstempus/js/ES/SERIES_TABLA/<id_tabla>
 """
@@ -35,26 +35,69 @@ import urllib.request
 API = "https://servicios.ine.es/wstempus/js/ES"
 
 # Índices de precios de materiales (IMM), tabla 8381, mensual, base dic-2011.
+# id: (nombre, código). Los PRINCIPALES se ven al cargar la web; el resto, con
+# "Más materiales". El titular compara solo los ESTRUCTURALES.
 MATERIALES = {
-    "madera":   ("Madera",   "IMM26"),
-    "acero":    ("Acero",    "IMM54"),
-    "cemento":  ("Cemento",  "IMM30"),
-    "ceramica": ("Cerámica", "IMM27"),
-    "energia":  ("Energía",  "IMM29"),
+    "madera":    ("Madera",              "IMM26"),
+    "acero":     ("Acero",               "IMM54"),
+    "cemento":   ("Cemento",             "IMM30"),
+    "ceramica":  ("Cerámica",            "IMM27"),
+    "energia":   ("Energía",             "IMM29"),
+    "aluminio":  ("Aluminio",            "IMM32"),
+    "vidrio":    ("Vidrio",              "IMM19"),
+    "cobre":     ("Cobre",               "IMM20"),
+    "aridos":    ("Áridos y rocas",      "IMM23"),
+    "plasticos": ("Productos plásticos", "IMM25"),
 }
+PRINCIPALES = {"madera", "acero", "cemento", "ceramica", "energia"}
+ESTRUCTURALES = {"madera", "acero", "cemento", "ceramica"}
 MESES_MATERIALES = 84  # últimos 7 años
 
-# Índice de Precios de Vivienda (IPV), tabla 80271, medias anuales.
-VIVIENDA = {
-    "nacional":        ("España",                   "IPV1276"),
-    "cantabria":       ("Cantabria",                "IPV1312"),
-    "cantabria_nueva": ("Cantabria · nueva",        "IPV1313"),
-    "cantabria_usada": ("Cantabria · segunda mano", "IPV1314"),
+# Índice de Precios de Vivienda (IPV), tabla 80270, trimestral, base 2025 = 100.
+# id: (nombre, nombre en una frase, (general, nueva, segunda mano)).
+# Ceuta y Melilla solo tienen índice general.
+REGIONES = {
+    "nacional":        ("España",               "España",                    ("IPV1209", "IPV1613", "IPV1618")),
+    "andalucia":       ("Andalucía",            "Andalucía",                 ("IPV1623", "IPV1628", "IPV1633")),
+    "aragon":          ("Aragón",               "Aragón",                    ("IPV1638", "IPV1643", "IPV1648")),
+    "asturias":        ("Asturias",             "Asturias",                  ("IPV1653", "IPV1658", "IPV1663")),
+    "baleares":        ("Illes Balears",        "Illes Balears",             ("IPV1668", "IPV1524", "IPV1529")),
+    "canarias":        ("Canarias",             "Canarias",                  ("IPV1534", "IPV1539", "IPV1544")),
+    "cantabria":       ("Cantabria",            "Cantabria",                 ("IPV1549", "IPV1554", "IPV1559")),
+    "castilla_leon":   ("Castilla y León",      "Castilla y León",           ("IPV1564", "IPV1569", "IPV1574")),
+    "castilla_mancha": ("Castilla-La Mancha",   "Castilla-La Mancha",        ("IPV1579", "IPV1584", "IPV1589")),
+    "cataluna":        ("Cataluña",             "Cataluña",                  ("IPV1594", "IPV1382", "IPV1387")),
+    "valencia":        ("Comunitat Valenciana", "la Comunitat Valenciana",   ("IPV1392", "IPV1397", "IPV1402")),
+    "extremadura":     ("Extremadura",          "Extremadura",               ("IPV1407", "IPV1412", "IPV1417")),
+    "galicia":         ("Galicia",              "Galicia",                   ("IPV1422", "IPV1427", "IPV1432")),
+    "madrid":          ("Comunidad de Madrid",  "la Comunidad de Madrid",    ("IPV1437", "IPV1442", "IPV1447")),
+    "murcia":          ("Región de Murcia",     "la Región de Murcia",       ("IPV1452", "IPV1457", "IPV1462")),
+    "navarra":         ("Navarra",              "Navarra",                   ("IPV1467", "IPV1472", "IPV1477")),
+    "pais_vasco":      ("País Vasco",           "el País Vasco",             ("IPV1482", "IPV1487", "IPV1492")),
+    "rioja":           ("La Rioja",             "La Rioja",                  ("IPV1497", "IPV1502", "IPV1507")),
+    "ceuta":           ("Ceuta",                "Ceuta",                     ("IPV1512",)),
+    "melilla":         ("Melilla",              "Melilla",                   ("IPV1517",)),
 }
-ANIOS_VIVIENDA = 20
+TIPOS = (("general", ""), ("nueva", " · nueva"), ("usada", " · segunda mano"))
+TRIMESTRES_VIVIENDA = 80  # 20 años
+REGION_INICIAL = "cantabria"
 
 # Mínimo de periodos (sobre los pedidos) que debe traer cada serie y el bloque común.
 COBERTURA_MINIMA = 0.9
+
+# FK_TipoDato de la API: 1 es definitivo; cualquier otro (provisional, avance) se marca.
+DEFINITIVO = 1
+
+
+def definicion_vivienda():
+    """{id_serie: (nombre, código)} y {id_serie: (región, tipo)} a partir de REGIONES."""
+    definicion, claves = {}, {}
+    for r, (nombre, _frase, codigos) in REGIONES.items():
+        for (tipo, sufijo), cod in zip(TIPOS, codigos):
+            k = f"{r}_{tipo}"
+            definicion[k] = (nombre + sufijo, cod)
+            claves[k] = (r, tipo)
+    return definicion, claves
 
 
 class DatosInvalidos(Exception):
@@ -74,18 +117,33 @@ def get_json(url, intentos=4):
             time.sleep(3 * (i + 1))
 
 
-def serie(codigo, nult, mensual):
-    """Devuelve [(periodo, valor)] en orden cronológico.
-    Usa Anyo y FK_Periodo (no Fecha, que viene en ms UTC y puede caer en el mes anterior)."""
+def periodo(o, frecuencia):
+    """Etiqueta del periodo de una observación: 'AAAA-MM', 'AAAAT1'…'AAAAT4' o 'AAAA'.
+    Usa Anyo y FK_Periodo (no Fecha, que viene en ms UTC y puede caer en el periodo anterior).
+    En la API, los trimestres son FK_Periodo 19 a 22."""
+    anio, fk = o["Anyo"], int(o["FK_Periodo"])
+    if frecuencia == "M":
+        return f"{anio}-{fk:02d}"
+    if frecuencia == "T":
+        if not 19 <= fk <= 22:
+            raise DatosInvalidos(f"periodo trimestral desconocido: FK_Periodo={fk}")
+        return f"{anio}T{fk - 18}"
+    return str(anio)
+
+
+def serie(codigo, nult, frecuencia):
+    """Devuelve ([(periodo, valor)] en orden cronológico, {periodos no definitivos})."""
     d = get_json(f"{API}/DATOS_SERIE/{codigo}?nult={nult}")
-    puntos = []
+    puntos, provisionales = [], set()
     for o in d.get("Data") or []:
         if o.get("Valor") is None:
             continue
-        per = f"{o['Anyo']}-{int(o['FK_Periodo']):02d}" if mensual else str(o["Anyo"])
+        per = periodo(o, frecuencia)
         puntos.append((per, round(float(o["Valor"]), 3)))
+        if o.get("FK_TipoDato", DEFINITIVO) != DEFINITIVO:
+            provisionales.add(per)
     puntos.sort()
-    return puntos
+    return puntos, provisionales
 
 
 def combinar(definicion, crudas, nult):
@@ -118,19 +176,23 @@ def combinar(definicion, crudas, nult):
     return comunes, series
 
 
-def bloque(definicion, nult, mensual):
-    crudas = {}
+def bloque(definicion, nult, frecuencia):
+    """Descarga y valida un grupo de series. Devuelve (periodos, series, provisionales)."""
+    crudas, provisionales = {}, set()
     for k, (nombre, cod) in definicion.items():
         print(f"· {cod} {nombre}")
-        crudas[k] = dict(serie(cod, nult, mensual))
-    return combinar(definicion, crudas, nult)
+        puntos, prov = serie(cod, nult, frecuencia)
+        crudas[k] = dict(puntos)
+        provisionales |= prov
+    comunes, series = combinar(definicion, crudas, nult)
+    return comunes, series, sorted(provisionales & set(comunes))
 
 
 def comprobar_no_retrocede(nuevo, anterior):
     """El último periodo no puede ser anterior al de los datos ya publicados."""
     if not anterior:
         return
-    for clave, campo in (("materiales", "meses"), ("vivienda", "anios")):
+    for clave, campo in (("materiales", "meses"), ("vivienda", "periodos")):
         try:
             antes = str(anterior[clave][campo][-1])
         except (KeyError, IndexError, TypeError):
@@ -226,6 +288,30 @@ def comprobar_antiguedad(ruta, maximo, hoy=None):
     print(f"Antigüedad correcta: materiales hasta {fmes(ultimo)} ({edad} meses).")
 
 
+def descargar():
+    """Descarga y valida todas las series y devuelve el contenido de data.json."""
+    meses, mat, prov_mat = bloque(MATERIALES, MESES_MATERIALES, "M")
+    for s in mat:
+        s["principal"] = s["id"] in PRINCIPALES
+        s["estructural"] = s["id"] in ESTRUCTURALES
+    definicion, claves = definicion_vivienda()
+    trimestres, viv, prov_viv = bloque(definicion, TRIMESTRES_VIVIENDA, "T")
+    for s in viv:
+        s["region"], s["tipo"] = claves[s["id"]]
+    return {
+        "actualizado": dt.date.today().isoformat(),
+        "materiales": {"tabla": 8381, "meses": meses, "series": mat, "provisionales": prov_mat},
+        "vivienda": {
+            "tabla": 80270,
+            "periodos": trimestres,
+            "region_inicial": REGION_INICIAL,
+            "regiones": [{"id": r, "nombre": n, "frase": f} for r, (n, f, _c) in REGIONES.items()],
+            "series": viv,
+            "provisionales": prov_viv,
+        },
+    }
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("-o", "--salida", default="data.json")
@@ -241,20 +327,15 @@ def main():
         return
 
     try:
-        meses, mat = bloque(MATERIALES, MESES_MATERIALES, mensual=True)
-        anios, viv = bloque(VIVIENDA, ANIOS_VIVIENDA, mensual=False)
-        data = {
-            "actualizado": dt.date.today().isoformat(),
-            "materiales": {"tabla": 8381, "meses": meses, "series": mat},
-            "vivienda": {"tabla": 80271, "anios": [int(x) for x in anios], "series": viv},
-        }
+        data = descargar()
         anterior = leer_json(a.salida)
         comprobar_no_retrocede(data, anterior)
     except DatosInvalidos as e:
         print(f"ERROR: datos no válidos, no se escribe nada: {e}", file=sys.stderr)
         sys.exit(1)
 
-    resumen = f"materiales hasta {meses[-1]}, vivienda hasta {anios[-1]}"
+    resumen = (f"materiales hasta {data['materiales']['meses'][-1]}, "
+               f"vivienda hasta {data['vivienda']['periodos'][-1]}")
     if anterior and sin_fecha(anterior) == sin_fecha(data):
         data = anterior  # sin cambios: se conserva la fecha de la última actualización real
         print(f"Sin datos nuevos ({resumen}).")

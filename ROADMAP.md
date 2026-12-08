@@ -1,12 +1,13 @@
 # Hoja de ruta — Obra en datos
 
 Observatorio de precios de la construcción con datos oficiales del INE: una web
-estática que muestra la evolución de los índices de precios de materiales
-(madera, acero, cemento, cerámica, energía) y del precio de la vivienda en
-Cantabria y España. La web está publicada en GitHub Pages, los datos se
+estática que muestra la evolución de los índices de precios de diez materiales
+de edificación y del precio de la vivienda, trimestre a trimestre, en cada
+comunidad autónoma frente a España. La web está publicada en GitHub Pages, los datos se
 actualizan solos cada semana y las mejoras de la auditoría del 7 de diciembre
-de 2026 están hechas. Lo siguiente es medir el impacto de la difusión en
-LinkedIn y ampliar el contenido.
+de 2026 están hechas. El contenido ya está ampliado con más materiales
+y todas las comunidades. Lo siguiente es medir el impacto de la difusión en
+LinkedIn.
 
 <!-- nexus:indice -->
 ## Base
@@ -52,8 +53,8 @@ LinkedIn y ampliar el contenido.
 
 - [ ] R-12 Avance de precios con el IPRI
   Mostrar junto a los índices de materiales una línea de avance con el Índice de Precios Industriales, que el INE publica con menos retraso, marcada claramente como provisional.
-- [ ] R-13 Más materiales y más comunidades autónomas
-  Ampliar la web con otros materiales de la tabla del INE, que tiene 16, y con el precio de la vivienda de otras comunidades además de Cantabria.
+- [x] R-13 Más materiales y más comunidades autónomas
+  Se añaden aluminio, vidrio, cobre, áridos y plásticos tras un botón «Ver más materiales», y un selector con las 19 comunidades y ciudades autónomas para el precio de la vivienda, ahora trimestral. El titular compara solo los materiales estructurales.
 
 ## Descartadas
 
@@ -127,15 +128,3 @@ script tiene que estar publicado antes.
   IPRI publica datos provisionales que luego se revisan.
 - **Decisión del usuario**: si merece la pena mostrar datos no oficiales para
   revisión de precios en una web pensada para profesionales.
-
-### R-13 Más materiales y más comunidades autónomas
-
-- **Materiales**: la tabla 8381 tiene 16 materiales generales y la 8382 los
-  específicos. Decidir cuáles interesan al público del artículo. Si se
-  muestran muchos, el diseño de las cifras y del gráfico necesita un selector.
-- **Vivienda**: la tabla 80271 tiene todas las comunidades autónomas.
-  Posible selector de comunidad, con Cantabria por defecto.
-- **Textos**: los titulares de la web están escritos para madera frente a
-  acero y para Cantabria. Revisarlos si cambia la selección.
-- **Script**: `MATERIALES` y `VIVIENDA` en `actualizar_datos.py`; la
-  validación ya admite más series.
