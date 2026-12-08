@@ -6,8 +6,8 @@ de edificación y del precio de la vivienda, trimestre a trimestre, en cada
 comunidad autónoma frente a España. La web está publicada en GitHub Pages, los datos se
 actualizan solos cada semana y las mejoras de la auditoría del 7 de diciembre
 de 2026 están hechas. El contenido ya está ampliado con más materiales
-y todas las comunidades. Lo siguiente es medir el impacto de la difusión en
-LinkedIn.
+y todas las comunidades, y un avance estimado con el IPRI. Lo siguiente es
+medir el impacto de la difusión en LinkedIn.
 
 <!-- nexus:indice -->
 ## Base
@@ -51,8 +51,8 @@ LinkedIn.
 
 ## Contenido
 
-- [ ] R-12 Avance de precios con el IPRI
-  Mostrar junto a los índices de materiales una línea de avance con el Índice de Precios Industriales, que el INE publica con menos retraso, marcada claramente como provisional.
+- [x] R-12 Avance de precios con el IPRI
+  El gráfico de materiales muestra con línea de puntos un avance de unos 7 meses calculado con el Índice de Precios Industriales, solo para los seis materiales que el IPRI sigue de cerca, rotulado como estimación no oficial y con un botón para ocultarlo.
 - [x] R-13 Más materiales y más comunidades autónomas
   Se añaden aluminio, vidrio, cobre, áridos y plásticos tras un botón «Ver más materiales», y un selector con las 19 comunidades y ciudades autónomas para el precio de la vivienda, ahora trimestral. El titular compara solo los materiales estructurales.
 
@@ -111,20 +111,3 @@ propiedad de Search Console está verificada.
 
 **Prisa**: para medir el artículo del miércoles 9 de diciembre de 2026, el
 script tiene que estar publicado antes.
-
-### R-12 Avance de precios con el IPRI
-
-- **Contexto**: los IMM (tabla 8381) se calculan a partir del IPRI y llegan
-  con varios meses de retraso. El IPRI (base 2021) se actualizó el
-  24/11/2026.
-- **Por hacer**:
-  - buscar con el MCP del INE las clases del IPRI equivalentes a madera,
-    acero, cemento, cerámica y energía; las candidatas son las tablas de
-    clases y grupos, como 61525 o 61524;
-  - decidir cómo enlazarlas con los IMM: rebasar en el último mes común y
-    dibujar la parte de avance con línea discontinua.
-- **Riesgos**: la equivalencia no es exacta (los IMM son ponderaciones
-  propias), así que hay que dejar claro que es una estimación. Además, el
-  IPRI publica datos provisionales que luego se revisan.
-- **Decisión del usuario**: si merece la pena mostrar datos no oficiales para
-  revisión de precios en una web pensada para profesionales.

@@ -53,6 +53,22 @@ PRINCIPALES = {"madera", "acero", "cemento", "ceramica", "energia"}
 ESTRUCTURALES = {"madera", "acero", "cemento", "ceramica"}
 MESES_MATERIALES = 84  # últimos 7 años
 
+# Avance con el Índice de Precios Industriales (IPRI), tabla 61525 (clases, mercado
+# interior), que el INE publica unos 7 meses antes que los IMM. Solo para los
+# materiales cuya clase sigue de cerca a su IMM (correlación de las variaciones
+# mensuales de 2021 a 2026 de 0,92 o más; madera es la clase 16.23, no la 16.10).
+# Vidrio, energía, aluminio y plásticos encajan peor y no llevan avance.
+AVANCE = {
+    "madera":   "IPR37869",  # 16.23 Estructuras y carpintería de madera para construcción
+    "acero":    "IPR37810",  # 24.10 Productos básicos de hierro, acero y ferroaleaciones
+    "cemento":  "IPR37821",  # 23.51 Cemento
+    "ceramica": "IPR37824",  # 23.32 Ladrillos, tejas y tierras cocidas
+    "cobre":    "IPR37801",  # 24.44 Cobre
+    "aridos":   "IPR37932",  # 08.12 Gravas, arenas, arcilla y caolín
+}
+TABLA_AVANCE = 61525
+MESES_AVANCE = 24  # basta con que cubra el último mes de los IMM y lo que viene después
+
 # Índice de Precios de Vivienda (IPV), tabla 80270, trimestral, base 2025 = 100.
 # id: (nombre, nombre en una frase, (general, nueva, segunda mano)).
 # Ceuta y Melilla solo tienen índice general.
@@ -188,6 +204,35 @@ def bloque(definicion, nult, frecuencia):
     return comunes, series, sorted(provisionales & set(comunes))
 
 
+def avance(meses, series):
+    """Encadena el IPRI al último mes de los IMM: valor del IMM ese mes por la variación
+    del IPRI desde entonces. Devuelve el bloque 'avance' de data.json, o None si el
+    IPRI no va por delante. Lanza DatosInvalidos si algo no cuadra."""
+    ultimo = meses[-1]
+    valores = {s["id"]: s["valores"][-1] for s in series}
+    crudas, provisionales = {}, set()
+    for k, cod in AVANCE.items():
+        print(f"· {cod} avance de {MATERIALES[k][0]}")
+        puntos, prov = serie(cod, MESES_AVANCE, "M")
+        crudas[k] = dict(puntos)
+        provisionales |= prov
+        if ultimo not in crudas[k]:
+            raise DatosInvalidos(f"avance {cod}: no tiene el mes {ultimo} para enlazar con los IMM")
+    nuevos = sorted(set.intersection(*(set(c) for c in crudas.values())))
+    nuevos = [m for m in nuevos if m > ultimo]
+    if not nuevos:
+        return None
+    salida = []
+    for k, cod in AVANCE.items():
+        base = crudas[k][ultimo]
+        vals = [round(valores[k] * crudas[k][m] / base, 3) for m in nuevos]
+        if base <= 0 or not all(math.isfinite(v) and v > 0 for v in vals):
+            raise DatosInvalidos(f"avance {cod}: valores no válidos")
+        salida.append({"id": k, "serie": cod, "valores": vals})
+    return {"tabla": TABLA_AVANCE, "meses": nuevos, "series": salida,
+            "provisionales": sorted(provisionales & set(nuevos))}
+
+
 def comprobar_no_retrocede(nuevo, anterior):
     """El último periodo no puede ser anterior al de los datos ya publicados."""
     if not anterior:
@@ -294,13 +339,20 @@ def descargar():
     for s in mat:
         s["principal"] = s["id"] in PRINCIPALES
         s["estructural"] = s["id"] in ESTRUCTURALES
+    # El avance es una estimación: si falla, se avisa pero no frena los datos oficiales.
+    try:
+        av = avance(meses, mat)
+    except Exception as e:  # noqa: BLE001
+        print(f"AVISO: sin avance con el IPRI: {e}", file=sys.stderr)
+        av = None
     definicion, claves = definicion_vivienda()
     trimestres, viv, prov_viv = bloque(definicion, TRIMESTRES_VIVIENDA, "T")
     for s in viv:
         s["region"], s["tipo"] = claves[s["id"]]
     return {
         "actualizado": dt.date.today().isoformat(),
-        "materiales": {"tabla": 8381, "meses": meses, "series": mat, "provisionales": prov_mat},
+        "materiales": {"tabla": 8381, "meses": meses, "series": mat, "provisionales": prov_mat,
+                       **({"avance": av} if av else {})},
         "vivienda": {
             "tabla": 80270,
             "periodos": trimestres,

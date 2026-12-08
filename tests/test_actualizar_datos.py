@@ -122,6 +122,49 @@ class TestCombinar(unittest.TestCase):
             ad.combinar(DEF, {"x": x, "y": y}, 24)
 
 
+class TestAvance(unittest.TestCase):
+    """Avance con el IPRI encadenado al último mes de los IMM."""
+
+    MESES = ["2026-02", "2026-03"]
+
+    def series(self):
+        return [{"id": k, "valores": [100.0, 150.0]} for k in ad.AVANCE]
+
+    def ipri(self, meses, valores, provisionales=()):
+        return (list(zip(meses, valores)), set(provisionales))
+
+    def test_encadena_con_el_ultimo_mes(self):
+        r = self.ipri(["2026-03", "2026-04", "2026-05"], [200.0, 210.0, 220.0], ["2026-05"])
+        with mock.patch.object(ad, "serie", return_value=r), silencio():
+            av = ad.avance(self.MESES, self.series())
+        self.assertEqual(av["meses"], ["2026-04", "2026-05"])
+        self.assertEqual(av["provisionales"], ["2026-05"])
+        self.assertEqual(av["series"][0]["valores"], [157.5, 165.0])  # 150 × 210/200 y × 220/200
+        self.assertEqual(len(av["series"]), len(ad.AVANCE))
+
+    def test_sin_meses_nuevos(self):
+        r = self.ipri(["2026-02", "2026-03"], [200.0, 210.0])
+        with mock.patch.object(ad, "serie", return_value=r), silencio():
+            self.assertIsNone(ad.avance(self.MESES, self.series()))
+
+    def test_sin_el_mes_de_enlace(self):
+        r = self.ipri(["2026-04", "2026-05"], [200.0, 210.0])
+        with mock.patch.object(ad, "serie", return_value=r), silencio():
+            with self.assertRaisesRegex(ad.DatosInvalidos, "enlazar"):
+                ad.avance(self.MESES, self.series())
+
+    def test_si_falla_no_frena_los_datos_oficiales(self):
+        with open(DATA, encoding="utf-8") as f:
+            data = json.load(f)
+        m, v = data["materiales"], data["vivienda"]
+        respuestas = [(m["meses"], m["series"], []), (v["periodos"], v["series"], [])]
+        with mock.patch.object(ad, "bloque", side_effect=respuestas), \
+                mock.patch.object(ad, "avance", side_effect=ad.DatosInvalidos("roto")), silencio():
+            nuevo = ad.descargar()
+        self.assertNotIn("avance", nuevo["materiales"])
+        self.assertEqual(nuevo["materiales"]["meses"], m["meses"])
+
+
 class TestNoRetrocede(unittest.TestCase):
     def datos(self, mes, trimestre):
         return {"materiales": {"meses": [mes]}, "vivienda": {"periodos": [trimestre]}}
@@ -242,6 +285,7 @@ class TestMain(unittest.TestCase):
                       (v["periodos"], v["series"], v["provisionales"])]
         argv = ["actualizar_datos.py", "-o", self.json, "--html", self.html]
         with mock.patch.object(ad, "bloque", side_effect=respuestas), \
+                mock.patch.object(ad, "avance", return_value=m.get("avance")), \
                 mock.patch.object(sys, "argv", argv), silencio():
             ad.main()
 
